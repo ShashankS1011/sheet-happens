@@ -346,6 +346,29 @@ class TestSheetHappensEngine(unittest.TestCase):
             self.assertEqual(len(cond_findings), 1)
             self.assertEqual(cond_findings[0]["cell"], "A2")
 
+    def test_cross_sheet_formula_evaluation_and_circular_protection(self) -> None:
+        from engine.models import ParsedCell, ParsedSheet
+        from engine.formula_and_header_rescuer import _SafeFormulaEvaluator, _FormulaError
+
+        s1 = ParsedSheet(name="Sheet1", index=1, sheet_id="1", state="visible", path="", date1904=False, max_row=2, max_col=2)
+        s1.cells[(1, 1)] = ParsedCell(ref="A1", row=1, col=1, raw_type="n", value=10)
+        s1.cells[(1, 2)] = ParsedCell(ref="B1", row=1, col=2, raw_type="n", value=20)
+
+        s2 = ParsedSheet(name="Sheet2", index=2, sheet_id="2", state="visible", path="", date1904=False, max_row=1, max_col=1)
+        s2.cells[(1, 1)] = ParsedCell(ref="A1", row=1, col=1, raw_type="str", value=30, formula="SUM(Sheet1!A1:B1)", cached_value="30")
+
+        wb_map = {"sheet1": s1, "sheet2": s2}
+
+        ev = _SafeFormulaEvaluator(s2, workbook_sheets=wb_map)
+        self.assertEqual(ev.evaluate("SUM(Sheet1!A1:B1)"), 30.0)
+
+        s1.cells[(2, 1)] = ParsedCell(ref="A2", row=2, col=1, raw_type="str", value=0, formula="Sheet2!A2")
+        s2.cells[(2, 1)] = ParsedCell(ref="A2", row=2, col=1, raw_type="str", value=0, formula="Sheet1!A2")
+
+        ev_circ = _SafeFormulaEvaluator(s1, workbook_sheets=wb_map)
+        with self.assertRaises(_FormulaError):
+            ev_circ.evaluate("Sheet2!A2")
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -138,7 +138,7 @@ def audit_file(
                 )
 
             g_findings = scan_xlsx_genes_and_ids(str(path), sh, flat_headers, header_depth, hgnc_map)
-            fc_findings, color_counts = audit_formulas_and_colors(str(path), sh, header_depth)
+            fc_findings, color_counts = audit_formulas_and_colors(str(path), sh, header_depth, workbook_sheets=sheets)
             sh_findings = g_findings + fc_findings
             findings.extend(sh_findings)
 
@@ -259,7 +259,7 @@ def audit_file(
             header_rows, flat_headers, merge_records = detect_and_flatten_headers(sh, override_header_rows=override_hdr)
             header_depth = max(header_rows) if header_rows else 0
             g_findings = scan_xlsx_genes_and_ids(str(path), sh, flat_headers, header_depth, hgnc_map)
-            fc_findings, color_counts = audit_formulas_and_colors(str(path), sh, header_depth)
+            fc_findings, color_counts = audit_formulas_and_colors(str(path), sh, header_depth, workbook_sheets=sheets)
             sh_findings = g_findings + fc_findings
             findings.extend(sh_findings)
 
