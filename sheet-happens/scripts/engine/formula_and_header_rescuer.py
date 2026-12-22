@@ -57,6 +57,7 @@ class _SafeFormulaEvaluator:
         _depth: int = 0,
         workbook_sheets: dict[str, ParsedSheet] | None = None,
         visited: set[tuple[str, int, int]] | None = None,
+        _range_budget: list[int] | None = None,
     ) -> None:
         self.sheet = sheet
         self._depth = _depth
@@ -64,11 +65,14 @@ class _SafeFormulaEvaluator:
         self.visited = set(visited) if visited is not None else set()
         self.tokens: list[tuple[str, str]] = []
         self.pos = 0
+        self._range_budget = _range_budget if _range_budget is not None else [50000]
 
     def evaluate(self, formula: str) -> float:
         if self._depth > 8:
             raise _FormulaError("formula nesting depth exceeded")
         expr = formula.lstrip("=").strip()
+        if len(expr) > 10000:
+            raise _FormulaError("formula too large")
         if not expr:
             raise _FormulaError("empty formula")
         self.tokens = []
@@ -149,7 +153,13 @@ class _SafeFormulaEvaluator:
             try:
                 sub_visited = set(self.visited)
                 sub_visited.add(node_key)
-                sub = _SafeFormulaEvaluator(sh, self._depth + 1, self.workbook_sheets, sub_visited)
+                sub = _SafeFormulaEvaluator(
+                    sh,
+                    self._depth + 1,
+                    self.workbook_sheets,
+                    sub_visited,
+                    self._range_budget,
+                )
                 return sub.evaluate(cell.formula)
             except _FormulaError as err:
                 if "circular reference" in str(err) or "nesting depth" in str(err):
@@ -174,8 +184,10 @@ class _SafeFormulaEvaluator:
         r2, c2 = self._parse_ref_coords(right)
         rmin, rmax = min(r1, r2), max(r1, r2)
         cmin, cmax = min(c1, c2), max(c1, c2)
-        if (rmax - rmin + 1) * (cmax - cmin + 1) > 10000:
+        area = (rmax - rmin + 1) * (cmax - cmin + 1)
+        if area > 10000 or area > self._range_budget[0]:
             raise _FormulaError("range too large")
+        self._range_budget[0] -= area
         vals: list[float] = []
         for r in range(rmin, rmax + 1):
             for c in range(cmin, cmax + 1):
@@ -197,10 +209,14 @@ class _SafeFormulaEvaluator:
             return [0.0 if val is None else val]
 
     def _parse_ref_coords(self, ref: str) -> tuple[int, int]:
-        m = re.match(r"^\$?([A-Za-z]+)\$?(\d+)$", ref)
+        m = re.match(r"^\$?([A-Za-z]{1,3})\$?(\d{1,7})$", ref)
         if not m:
             raise _FormulaError(f"bad ref {ref}")
-        return int(m.group(2)), col_letters_to_index(m.group(1))
+        row = int(m.group(2))
+        col = col_letters_to_index(m.group(1))
+        if not (1 <= row <= 1048576 and 1 <= col <= 16384):
+            raise _FormulaError(f"ref out of bounds {ref}")
+        return row, col
 
     def _parse_arg_values(self) -> list[float]:
         values: list[float] = []
