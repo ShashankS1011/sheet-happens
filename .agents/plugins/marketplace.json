@@ -1,0 +1,18 @@
+{
+  "name": "sheet-happens-marketplace",
+  "owner": {
+    "name": "Himanshu Tripathi"
+  },
+  "metadata": {
+    "description": "Antigravity marketplace catalog for Sheet Happens (sheetfix).",
+    "version": "0.1.0"
+  },
+  "plugins": [
+    {
+      "name": "sheet-happens",
+      "source": "./",
+      "description": "Pure-stdlib OpenXML and CSV forensic auditor with HTML Crime Scene Dossier and SHA-256 receipts.",
+      "version": "0.1.0"
+    }
+  ]
+}

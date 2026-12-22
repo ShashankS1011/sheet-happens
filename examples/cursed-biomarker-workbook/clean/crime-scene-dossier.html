@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sheet Happens — Workbook Crime Scene Dossier</title>
+<style>
+  :root {
+    --bg: #0f1419; --panel: #161d26; --panel-2: #1e2835; --line: #2d3a4b;
+    --text: #e6edf3; --muted: #93a4b8; --accent: #f5b942; --teal: #2dd4bf;
+    --red: #f87171; --amber: #fbbf24; --blue: #60a5fa; --green: #34d399;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    background: var(--bg); color: var(--text); line-height: 1.45;
+  }
+  header {
+    padding: 24px 32px; border-bottom: 1px solid var(--line);
+    background: linear-gradient(120deg, #111822 0%, #1a2433 100%);
+    display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; align-items: center;
+  }
+  h1 { margin: 0; font-size: 1.55rem; letter-spacing: -0.02em; }
+  .tagline { color: var(--accent); font-style: italic; margin-top: 4px; font-size: 0.95rem; }
+  .stats { display: flex; gap: 12px; flex-wrap: wrap; }
+  .stat {
+    background: var(--panel-2); border: 1px solid var(--line); border-radius: 10px;
+    padding: 10px 16px; min-width: 110px; text-align: center;
+  }
+  .stat strong { display: block; font-size: 1.4rem; }
+  .stat.c strong { color: var(--red); }
+  .stat.w strong { color: var(--amber); }
+  .stat.i strong { color: var(--blue); }
+  main { padding: 24px 32px 48px; max-width: 1440px; margin: 0 auto; }
+  .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
+  .tab-btn {
+    background: var(--panel); color: var(--text); border: 1px solid var(--line);
+    padding: 10px 16px; border-radius: 8px; cursor: pointer; font-weight: 600;
+  }
+  .tab-btn.active { background: var(--panel-2); border-color: var(--accent); color: var(--accent); }
+  .badge { display: inline-block; padding: 2px 7px; border-radius: 99px; font-size: 0.75rem; margin-left: 6px; }
+  .badge-c { background: rgba(248,113,113,0.18); color: var(--red); }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+  .meta-bar {
+    display: flex; gap: 20px; flex-wrap: wrap; padding: 12px 16px;
+    background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
+    font-size: 0.88rem; margin-bottom: 18px;
+  }
+  .card {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
+    padding: 16px; margin-bottom: 18px;
+  }
+  .card-clean { border-color: rgba(52,211,153,0.45); }
+  .tbl-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+  th, td { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+  th { background: var(--panel-2); color: var(--teal); position: sticky; top: 0; }
+  code { font-family: Consolas, "Cascadia Code", monospace; background: rgba(255,255,255,0.06); padding: 1px 5px; border-radius: 4px; }
+  .pill { display: inline-block; padding: 2px 8px; border-radius: 99px; font-weight: 700; font-size: 0.74rem; }
+  .sev-corruption { background: rgba(248,113,113,0.2); color: var(--red); }
+  .sev-warning { background: rgba(251,191,36,0.2); color: var(--amber); }
+  .sev-info { background: rgba(96,165,250,0.2); color: var(--blue); }
+  .two-col, .ba-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 16px; }
+  .mini-card { background: var(--panel-2); border-radius: 8px; padding: 12px; margin-bottom: 10px; }
+  .hdr-wrap, .chip-wrap { display: flex; gap: 8px; flex-wrap: wrap; }
+  .hdr-pill { background: rgba(45,212,191,0.14); color: var(--teal); padding: 3px 8px; border-radius: 6px; font-family: Consolas, monospace; font-size: 0.8rem; }
+  .color-chip { display: flex; align-items: center; gap: 8px; background: var(--panel-2); padding: 6px 10px; border-radius: 8px; font-size: 0.84rem; }
+  .swatch { width: 16px; height: 16px; border-radius: 4px; border: 1px solid rgba(255,255,255,0.3); display: inline-block; }
+  .clean-row { color: var(--green); font-weight: 600; text-align: center; padding: 18px; }
+  .muted { color: var(--muted); font-size: 0.85rem; }
+  h3 { margin: 16px 0 10px; font-size: 1.05rem; color: #f8fafc; }
+  h4 { margin: 0 0 8px; }
+</style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Sheet Happens: Workbook Crime Scene Dossier</h1>
+      <div class="tagline">Excel quietly turns genes into Tuesdays. We keep the receipts.</div>
+    </div>
+    <div class="stats">
+      <div class="stat c"><strong>14</strong><span>Corruption</span></div>
+      <div class="stat w"><strong>12</strong><span>Warnings</span></div>
+      <div class="stat i"><strong>1</strong><span>Info</span></div>
+      <div class="stat"><strong>2</strong><span>Files</span></div>
+    </div>
+  </header>
+  <main>
+    <div class="tabs"><button class="tab-btn active" onclick="showTab(0)">biomarker_study_raw.xlsx <span class="badge badge-c">6</span></button><button class="tab-btn " onclick="showTab(1)">lab_export_eu.csv <span class="badge badge-c">8</span></button></div>
+    
+        <section class="tab-panel active" id="tab-0">
+          <div class="meta-bar">
+            <div><strong>File:</strong> <code>C:\Users\himan\PycharmProjects\Here I make my Skills\sheet-happens\gh\examples\cursed-biomarker-workbook\biomarker_study_raw.xlsx</code></div>
+            <div><strong>Type:</strong> XLSX</div>
+            <div><strong>SHA-256:</strong> <code>f3a7e03fda412574...</code></div>
+            <div><strong>Encoding/Locale:</strong> OpenXML / n/a</div>
+          </div>
+
+          <h3>Evidence Board</h3>
+          <div class="tbl-wrap card">
+            <table>
+              <thead><tr><th>Severity</th><th>Code</th><th>Sheet</th><th>Cell</th><th>Crime Scene Note</th><th>Fix</th></tr></thead>
+              <tbody><tr><td><span class='pill sev-warning'>WARNING</span></td><td><code>HIDDEN_ROWS</code></td><td>Cohort_Data</td><td><code>Rows [6]</code></td><td>1 hidden row(s) detected (6). Excluded by default on export.</td><td>Verify excluded rows are intentional; pass --include-hidden to retain them with a _row_hidden marker.</td></tr><tr><td><span class='pill sev-warning'>WARNING</span></td><td><code>HIDDEN_COLUMNS</code></td><td>Cohort_Data</td><td><code>Cols H</code></td><td>1 hidden column(s) detected (H).</td><td>Inspect hidden columns before merging or publishing this dataset.</td></tr><tr><td><span class='pill sev-corruption'>CORRUPTION</span></td><td><code>EXCEL_ERROR_CELL</code></td><td>Cohort_Data</td><td><code>E5</code></td><td>Formula error token &#x27;#REF!&#x27; baked into cell E5.</td><td>Fix upstream formula reference or replace explicitly with missing-value marker.</td></tr><tr><td><span class='pill sev-warning'>WARNING</span></td><td><code>HIDDEN_SHEET</code></td><td>Old_Draft_DoNotUse</td><td><code>-</code></td><td>Sheet &#x27;Old_Draft_DoNotUse&#x27; has state=&#x27;hidden&#x27;. It hides stale drafts or excluded records from casual reviewers.</td><td>Confirm whether this sheet should be deleted or explicitly audited with --sheet.</td></tr><tr><td><span class='pill sev-corruption'>CORRUPTION</span></td><td><code>GENE_DATE_COERCION</code></td><td>Cohort_Data</td><td><code>B4</code></td><td>Excel turned a gene symbol into a Tuesday (well, 2026-03-01) in column &#x27;patient_info__gene_symbol&#x27;. Likely original HGNC symbol: MARCH1, MAR1 -&gt; modern safe alias: MARCHF1, MARCHF1.</td><td>Verify original source and migrate MARCH1, MAR1 to MARCHF1, MARCHF1 (text-formatted).</td></tr><tr><td><span class='pill sev-corruption'>CORRUPTION</span></td><td><code>GENE_DATE_COERCION</code></td><td>Cohort_Data</td><td><code>B5</code></td><td>Excel turned a gene symbol into a Tuesday (well, 2026-09-02) in column &#x27;patient_info__gene_symbol&#x27;. Likely original HGNC symbol: SEPT2 -&gt; modern safe alias: SEPTIN2.</td><td>Verify original source and migrate SEPT2 to SEPTIN2 (text-formatted).</td></tr><tr><td><span class='pill sev-corruption'>CORRUPTION</span></td><td><code>SCI_NOTATION_ID_LOSS</code></td><td>Cohort_Data</td><td><code>G5</code></td><td>Scientific-notation string &#x27;1.23457E+15&#x27; in column &#x27;follow_up_status__accession_code&#x27;. Trailing digits may already be rounded away by IEEE-754 float limits.</td><td>Re-import original ID column as Text before Excel touches it.</td></tr><tr><td><span class='pill sev-corruption'>CORRUPTION</span></td><td><code>GENE_DATE_COERCION</code></td><td>Cohort_Data</td><td><code>B7</code></td><td>Excel turned a gene symbol into a Tuesday (well, 2026-12-01) in column &#x27;patient_info__gene_symbol&#x27;. Likely original HGNC symbol: DEC1 -&gt; modern safe alias: DELEC1.</td><td>Verify original source and migrate DEC1 to DELEC1 (text-formatted).</td></tr><tr><td><span class='pill sev-warning'>WARNING</span></td><td><code>LEADING_ZERO_STRIPPED</code></td><td>Cohort_Data</td><td><code>G4</code></td><td>Numeric ID 419 in column &#x27;follow_up_status__accession_code&#x27; likely lost leading zero(s) (length 3; expected text code such as &#x27;0419&#x27;).</td><td>Format &#x27;follow_up_status__accession_code&#x27; as Text and zero-pad to verified code width.</td></tr><tr><td><span class='pill sev-warning'>WARNING</span></td><td><code>COLOR_ONLY_ENCODING</code></td><td>Cohort_Data</td><td><code>F4</code></td><td>Data cell F4 carries a yellow fill (#FFF59D). Color vanishes in CSV exports and pandas.read_excel().</td><td>Re-run with --extract-color-labels to persist fill colors into _cell_highlight_color.</td></tr><tr><td><span class='pill sev-warning'>WARNING</span></td><td><code>COLOR_ONLY_ENCODING</code></td><td>Cohort_Data</td><td><code>D5</code></td><td>Data cell D5 carries a yellow fill (#FFF59D). Color vanishes in CSV exports and pandas.read_excel().</td><td>Re-run with --extract-color-labels to persist fill colors into _cell_highlight_color.</td></tr><tr><td><span class='pill sev-warning'>WARNING</span></td><td><code>COLOR_ONLY_ENCODING</code></td><td>Cohort_Data</td><td><code>E5</code></td><td>Data cell E5 carries a red fill (#FFCDD2). Color vanishes in CSV exports and pandas.read_excel().</td><td>Re-run with --extract-color-labels to persist fill colors into _cell_highlight_color.</td></tr><tr><td><span class='pill sev-warning'>WARNING</span></td><td><code>COLOR_ONLY_ENCODING</code></td><td>Cohort_Data</td><td><code>F5</code></td><td>Data cell F5 carries a red fill (#FFCDD2). Color vanishes in CSV exports and pandas.read_excel().</td><td>Re-run with --extract-color-labels to persist fill colors into _cell_highlight_color.</td></tr><tr><td><span class='pill sev-warning'>WARNING</span></td><td><code>COLOR_ONLY_ENCODING</code></td><td>Cohort_Data</td><td><code>F6</code></td><td>Data cell F6 carries a red fill (#FFCDD2). Color vanishes in CSV exports and pandas.read_excel().</td><td>Re-run with --extract-color-labels to persist fill colors into _cell_highlight_color.</td></tr><tr><td><span class='pill sev-corruption'>CORRUPTION</span></td><td><code>STALE_FORMULA_CACHE</code></td><td>Cohort_Data</td><td><code>D8</code></td><td>Formula &#x27;=SUM(D4:D7)&#x27; recomputes to 151.4, but cached XML &lt;v&gt; stores 46.4 (drift -105). Headless readers see the stale lie.</td><td>Recalculate workbook in Excel/LibreOffice or use recomputed value on export.</td></tr></tbody>
+            </table>
+          </div>
+
+          <div class="two-col">
+            <div class="card">
+              <h3>Flattened Header Map</h3>
+              <div class='mini-card'><h4>Cohort_Data (visible)</h4><p class='muted'>Header rows: [1, 2] | Hidden rows: 1 | Hidden cols: 1</p><div class='hdr-wrap'><span class='hdr-pill'>patient_info__patient_id</span> <span class='hdr-pill'>patient_info__gene_symbol</span> <span class='hdr-pill'>biomarker_readings__baseline_val</span> <span class='hdr-pill'>biomarker_readings__week4_val</span> <span class='hdr-pill'>biomarker_readings__delta_sum</span> <span class='hdr-pill'>follow_up_status__review_note</span> <span class='hdr-pill'>follow_up_status__accession_code</span> <span class='hdr-pill'>internal_flag</span></div></div><div class='mini-card'><h4>Old_Draft_DoNotUse (hidden)</h4><p class='muted'>Header rows: [1] | Hidden rows: 0 | Hidden cols: 0</p><div class='hdr-wrap'><span class='hdr-pill'>patient_id</span> <span class='hdr-pill'>draft_note</span></div></div>
+            </div>
+            <div class="card">
+              <h3>Color-Legend Audit</h3>
+              <div class="chip-wrap"><div class='color-chip'><span class='swatch' style='background:#FFF59D'></span>Cohort_Data: yellow (#FFF59D) <strong>x2</strong></div><div class='color-chip'><span class='swatch' style='background:#FFCDD2'></span>Cohort_Data: red (#FFCDD2) <strong>x3</strong></div></div>
+            </div>
+          </div>
+
+          <h3>Before / After Preview</h3>
+          <div class='ba-grid'><div class='card'><h4>Before (Cohort_Data)</h4><div class='tbl-wrap'><table><tr><td>Patient Info</td><td></td><td>Biomarker Readings</td><td></td><td></td><td>Follow-Up Status</td><td></td><td>Internal Flag</td></tr><tr><td>patient_id</td><td>gene_symbol</td><td>baseline_val</td><td>week4_val</td><td>delta_sum</td><td>review_note</td><td>accession_code</td><td>internal_flag</td></tr><tr><td>PT-001</td><td>TP53</td><td>12.4</td><td>18.6</td><td>=SUM(C3:D3) [cached 31]</td><td>ok</td><td>00419</td><td>batch_a</td></tr><tr><td>PT-002</td><td>2026-03-01 [serial 46082]</td><td>10.0</td><td>14.5</td><td>=SUM(C4:D4) [cached 24.5]</td><td>review</td><td>419</td><td>batch_a</td></tr><tr><td>PT-003</td><td>2026-09-02 [serial 46267]</td><td>15.2</td><td>19.8</td><td>#REF!</td><td>check</td><td>1.23457E+15</td><td>batch_a</td></tr><tr><td>PT-004</td><td>BRCA1</td><td>99.9</td><td>105.0</td><td>204.9</td><td>hemolyzed_exclude</td><td>00912</td><td>excluded</td></tr><tr><td>PT-005</td><td>2026-12-01 [serial 46357]</td><td>8.0</td><td>12.1</td><td>=SUM(C7:D7) [cached 20.1]</td><td>ok</td><td>00881</td><td>batch_b</td></tr><tr><td>TOTAL</td><td>SUMMARY</td><td></td><td>=SUM(D4:D7) [cached 46.4]</td><td></td><td></td><td></td><td></td></tr></table></div></div><div class='card card-clean'><h4>After (Cohort_Data)</h4><div class='tbl-wrap'><table><thead><tr><th>patient_info__patient_id</th><th>patient_info__gene_symbol</th><th>biomarker_readings__baseline_val</th><th>biomarker_readings__week4_val</th><th>biomarker_readings__delta_sum</th><th>follow_up_status__review_note</th><th>follow_up_status__accession_code</th><th>internal_flag</th><th>_cell_highlight_color</th><th>_color_label</th></tr></thead><tbody><tr><td>PT-001</td><td>TP53</td><td>12.4</td><td>18.6</td><td>31</td><td>ok</td><td>00419</td><td>batch_a</td><td></td><td></td></tr><tr><td>PT-002</td><td>2026-03-01</td><td>10.0</td><td>14.5</td><td>24.5</td><td>review</td><td>419</td><td>batch_a</td><td>yellow:#FFF59D</td><td>needs_review</td></tr><tr><td>PT-003</td><td>2026-09-02</td><td>15.2</td><td>19.8</td><td>#REF!</td><td>check</td><td>1.23457E+15</td><td>batch_a</td><td>yellow:#FFF59D;red:#FFCDD2</td><td>needs_review;excluded_or_critical</td></tr><tr><td>PT-005</td><td>2026-12-01</td><td>8.0</td><td>12.1</td><td>20.1</td><td>ok</td><td>00881</td><td>batch_b</td><td></td><td></td></tr><tr><td>TOTAL</td><td>SUMMARY</td><td></td><td>151.4</td><td></td><td></td><td></td><td></td><td></td><td></td></tr></tbody></table></div></div></div><div class='ba-grid'><div class='card'><h4>Before (Old_Draft_DoNotUse)</h4><div class='tbl-wrap'><table><tr><td>patient_id</td><td>draft_note</td></tr><tr><td>PT-000</td><td>stale draft row do not publish</td></tr></table></div></div><div class='card card-clean'><h4>After (Old_Draft_DoNotUse)</h4><div class='tbl-wrap'><table><thead><tr><th>patient_id</th><th>draft_note</th><th>_cell_highlight_color</th><th>_color_label</th></tr></thead><tbody><tr><td>PT-000</td><td>stale draft row do not publish</td><td></td><td></td></tr></tbody></table></div></div></div>
+        </section>
+        
+        <section class="tab-panel " id="tab-1">
+          <div class="meta-bar">
+            <div><strong>File:</strong> <code>C:\Users\himan\PycharmProjects\Here I make my Skills\sheet-happens\gh\examples\cursed-biomarker-workbook\lab_export_eu.csv</code></div>
+            <div><strong>Type:</strong> CSV</div>
+            <div><strong>SHA-256:</strong> <code>067fdaf3f265733e...</code></div>
+            <div><strong>Encoding/Locale:</strong> utf-8 / eu</div>
+          </div>
+
+          <h3>Evidence Board</h3>
+          <div class="tbl-wrap card">
+            <table>
+              <thead><tr><th>Severity</th><th>Code</th><th>Sheet</th><th>Cell</th><th>Crime Scene Note</th><th>Fix</th></tr></thead>
+              <tbody><tr><td><span class='pill sev-info'>INFO</span></td><td><code>NON_COMMA_DELIMITER</code></td><td>lab_export_eu</td><td><code>-</code></td><td>Detected delimiter &#x27;;&#x27; instead of comma.</td><td>-</td></tr><tr><td><span class='pill sev-warning'>WARNING</span></td><td><code>EU_DECIMAL_LOCALE</code></td><td>lab_export_eu</td><td><code>-</code></td><td>Detected European decimal formatting (4 comma-decimal values like 1.234,56). Naive parsers will read these as strings or misplace factors of 1000.</td><td>Normalize European numbers to dot-decimal floats on export (--locale eu).</td></tr><tr><td><span class='pill sev-corruption'>CORRUPTION</span></td><td><code>MOJIBAKE_ENCODING</code></td><td>lab_export_eu</td><td><code>R2C2</code></td><td>Encoding corruption (mojibake) found: &#x27;RenÃ©&#x27;. Repaired candidate: &#x27;René&#x27;.</td><td>Replace with &#x27;René&#x27;</td></tr><tr><td><span class='pill sev-corruption'>CORRUPTION</span></td><td><code>MOJIBAKE_ENCODING</code></td><td>lab_export_eu</td><td><code>R2C5</code></td><td>Encoding corruption (mojibake) found: &#x27;CafÃ© batch ok&#x27;. Repaired candidate: &#x27;Café batch ok&#x27;.</td><td>Replace with &#x27;Café batch ok&#x27;</td></tr><tr><td><span class='pill sev-corruption'>CORRUPTION</span></td><td><code>MOJIBAKE_ENCODING</code></td><td>lab_export_eu</td><td><code>R3C2</code></td><td>Encoding corruption (mojibake) found: &#x27;HÃ©lÃ¨ne&#x27;. Repaired candidate: &#x27;Hélène&#x27;.</td><td>Replace with &#x27;Hélène&#x27;</td></tr><tr><td><span class='pill sev-warning'>WARNING</span></td><td><code>SENTINEL_MISSING_TOKEN</code></td><td>lab_export_eu</td><td><code>R3C5</code></td><td>Mixed missing-value sentinel &#x27;-999&#x27; at R3C5. Numeric sentinels like -999 poison means and regressions.</td><td>Standardize missing tokens to empty string on export.</td></tr><tr><td><span class='pill sev-corruption'>CORRUPTION</span></td><td><code>MOJIBAKE_ENCODING</code></td><td>lab_export_eu</td><td><code>R4C2</code></td><td>Encoding corruption (mojibake) found: &#x27;ChloÃ©&#x27;. Repaired candidate: &#x27;Chloé&#x27;.</td><td>Replace with &#x27;Chloé&#x27;</td></tr><tr><td><span class='pill sev-warning'>WARNING</span></td><td><code>SENTINEL_MISSING_TOKEN</code></td><td>lab_export_eu</td><td><code>R4C5</code></td><td>Mixed missing-value sentinel &#x27;N/A&#x27; at R4C5. Numeric sentinels like -999 poison means and regressions.</td><td>Standardize missing tokens to empty string on export.</td></tr><tr><td><span class='pill sev-corruption'>CORRUPTION</span></td><td><code>MOJIBAKE_ENCODING</code></td><td>lab_export_eu</td><td><code>R5C2</code></td><td>Encoding corruption (mojibake) found: &#x27;AndrÃ©&#x27;. Repaired candidate: &#x27;André&#x27;.</td><td>Replace with &#x27;André&#x27;</td></tr><tr><td><span class='pill sev-corruption'>CORRUPTION</span></td><td><code>EXCEL_ERROR_CELL</code></td><td>lab_export_eu</td><td><code>R5C4</code></td><td>Excel error literal &#x27;#DIV/0!&#x27; exported into CSV at R5C4.</td><td>Fix upstream spreadsheet formula or convert explicitly to empty/NA.</td></tr><tr><td><span class='pill sev-corruption'>CORRUPTION</span></td><td><code>MOJIBAKE_ENCODING</code></td><td>lab_export_eu</td><td><code>R5C5</code></td><td>Encoding corruption (mojibake) found: &#x27;InflammÃ© repeat&#x27;. Repaired candidate: &#x27;Inflammé repeat&#x27;.</td><td>Replace with &#x27;Inflammé repeat&#x27;</td></tr><tr><td><span class='pill sev-corruption'>CORRUPTION</span></td><td><code>MOJIBAKE_ENCODING</code></td><td>lab_export_eu</td><td><code>R6C2</code></td><td>Encoding corruption (mojibake) found: &#x27;NoÃ©mie&#x27;. Repaired candidate: &#x27;Noémie&#x27;.</td><td>Replace with &#x27;Noémie&#x27;</td></tr></tbody>
+            </table>
+          </div>
+
+          <div class="two-col">
+            <div class="card">
+              <h3>Flattened Header Map</h3>
+              <div class='mini-card'><h4>lab_export_eu (visible)</h4><p class='muted'>Header rows: [1] | Hidden rows: 0 | Hidden cols: 0</p><div class='hdr-wrap'><span class='hdr-pill'>sample_id</span> <span class='hdr-pill'>analyst</span> <span class='hdr-pill'>gene_marker</span> <span class='hdr-pill'>concentration_pg_ml</span> <span class='hdr-pill'>plate_note</span></div></div>
+            </div>
+            <div class="card">
+              <h3>Color-Legend Audit</h3>
+              <div class="chip-wrap"><p class='muted'>No color-only status fills detected.</p></div>
+            </div>
+          </div>
+
+          <h3>Before / After Preview</h3>
+          <div class='ba-grid'><div class='card'><h4>Before (lab_export_eu)</h4><div class='tbl-wrap'><table><tr><td>sample_id</td><td>analyst</td><td>gene_marker</td><td>concentration_pg_ml</td><td>plate_note</td></tr><tr><td>EU-101</td><td>RenÃ©</td><td>TP53</td><td>1.234,56</td><td>CafÃ© batch ok</td></tr><tr><td>EU-102</td><td>HÃ©lÃ¨ne</td><td>EGFR</td><td>2.045,80</td><td>-999</td></tr><tr><td>EU-103</td><td>ChloÃ©</td><td>BRCA1</td><td>3.120,40</td><td>N/A</td></tr><tr><td>EU-104</td><td>AndrÃ©</td><td>KRAS</td><td>#DIV/0!</td><td>InflammÃ© repeat</td></tr><tr><td>EU-105</td><td>NoÃ©mie</td><td>BRAF</td><td>845,25</td><td>verified</td></tr></table></div></div><div class='card card-clean'><h4>After (lab_export_eu)</h4><div class='tbl-wrap'><table><thead><tr><th>sample_id</th><th>analyst</th><th>gene_marker</th><th>concentration_pg_ml</th><th>plate_note</th></tr></thead><tbody><tr><td>EU-101</td><td>René</td><td>TP53</td><td>1234.56</td><td>Café batch ok</td></tr><tr><td>EU-102</td><td>Hélène</td><td>EGFR</td><td>2045.80</td><td></td></tr><tr><td>EU-103</td><td>Chloé</td><td>BRCA1</td><td>3120.40</td><td></td></tr><tr><td>EU-104</td><td>André</td><td>KRAS</td><td></td><td>Inflammé repeat</td></tr><tr><td>EU-105</td><td>Noémie</td><td>BRAF</td><td>845.25</td><td>verified</td></tr></tbody></table></div></div></div>
+        </section>
+        
+  </main>
+<script>
+function showTab(idx) {
+  document.querySelectorAll('.tab-btn').forEach((b, i) => b.classList.toggle('active', i === idx));
+  document.querySelectorAll('.tab-panel').forEach((p, i) => p.classList.toggle('active', i === idx));
+}
+</script>
+</body>
+</html>

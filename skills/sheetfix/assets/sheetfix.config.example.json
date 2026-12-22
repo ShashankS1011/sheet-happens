@@ -1,0 +1,13 @@
+{
+  "extra_sentinels": ["nd", "ND", "<LOD", "BQL", "pending"],
+  "color_labels": {
+    "#FFF59D": "needs_review",
+    "#FFFF00": "needs_review",
+    "#FFCDD2": "excluded_or_critical",
+    "#FF0000": "excluded_or_critical",
+    "#C8E6C9": "verified_ok",
+    "yellow": "needs_review",
+    "red": "excluded_or_critical",
+    "green": "verified_ok"
+  }
+}

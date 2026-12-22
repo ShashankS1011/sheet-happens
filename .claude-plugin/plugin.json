@@ -1,0 +1,21 @@
+{
+  "name": "sheet-happens",
+  "version": "0.1.0",
+  "description": "Spreadsheet forensic coroner for .xlsx OpenXML workbooks and .csv/.tsv exports. Zero third-party dependencies.",
+  "author": {
+    "name": "Himanshu Tripathi"
+  },
+  "homepage": "https://github.com/himanshu5trpth/sheet-happens",
+  "repository": "https://github.com/himanshu5trpth/sheet-happens",
+  "license": "MIT",
+  "keywords": [
+    "excel",
+    "csv",
+    "data-cleaning",
+    "bioinformatics",
+    "reproducibility",
+    "openxml",
+    "spreadsheets"
+  ],
+  "skills": "./skills/"
+}

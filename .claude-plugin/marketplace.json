@@ -1,0 +1,18 @@
+{
+  "name": "sheet-happens-marketplace",
+  "owner": {
+    "name": "Himanshu Tripathi"
+  },
+  "metadata": {
+    "description": "Marketplace for Sheet Happens (sheetfix), a pure-stdlib spreadsheet forensic skill and CLI.",
+    "version": "0.1.0"
+  },
+  "plugins": [
+    {
+      "name": "sheet-happens",
+      "source": "./",
+      "description": "Audit .xlsx OpenXML archives and .csv exports for silent Excel corruption and generate SHA-256 clean receipts.",
+      "version": "0.1.0"
+    }
+  ]
+}

@@ -1,0 +1,315 @@
+{
+  "schema_version": "1.0",
+  "tool": "sheet-happens",
+  "version": "0.1.0",
+  "timestamp_utc": "2026-12-22T06:09:09Z",
+  "receipts": [
+    {
+      "schema_version": "1.0",
+      "tool": "sheet-happens",
+      "version": "0.1.0",
+      "timestamp_utc": "2026-12-22T06:09:09Z",
+      "input_file": "C:\\Users\\himan\\PycharmProjects\\Here I make my Skills\\sheet-happens\\gh\\examples\\cursed-biomarker-workbook\\biomarker_study_raw.xlsx",
+      "input_sha256": "f3a7e03fda412574fd4426697d292f3ecb2c7051693ef78b8673d6c15d688a80",
+      "input_size_bytes": 3606,
+      "options": {
+        "sheet": null,
+        "include_hidden": false,
+        "extract_color_labels": true,
+        "locale": "auto",
+        "dry_run": false
+      },
+      "outputs": [
+        {
+          "format": "csv",
+          "path": "C:\\Users\\himan\\PycharmProjects\\Here I make my Skills\\sheet-happens\\gh\\examples\\cursed-biomarker-workbook\\clean\\biomarker_study_raw__cohort_data_clean.csv",
+          "sha256": "8003693934a9b5e1af99db6b7bfefff6ab60f2ec25736a8215cd8cddbb6efe09",
+          "rows": 5,
+          "columns": 10
+        },
+        {
+          "format": "jsonl",
+          "path": "C:\\Users\\himan\\PycharmProjects\\Here I make my Skills\\sheet-happens\\gh\\examples\\cursed-biomarker-workbook\\clean\\biomarker_study_raw__cohort_data_clean.jsonl",
+          "sha256": "3ff25abfd8f0545dce476b683cc25dbfe1501fec0396704cef8fb6c603ec861b",
+          "rows": 5,
+          "columns": 10
+        }
+      ],
+      "summary_counts": {
+        "corruption": 6,
+        "warning": 9,
+        "info": 0,
+        "total": 15
+      },
+      "header_merges": [
+        {
+          "sheet": "Cohort_Data",
+          "range": "A1:B1",
+          "anchor_label": "Patient Info",
+          "spanned_cols": [
+            "A",
+            "B"
+          ]
+        },
+        {
+          "sheet": "Cohort_Data",
+          "range": "C1:E1",
+          "anchor_label": "Biomarker Readings",
+          "spanned_cols": [
+            "C",
+            "D",
+            "E"
+          ]
+        },
+        {
+          "sheet": "Cohort_Data",
+          "range": "F1:G1",
+          "anchor_label": "Follow-Up Status",
+          "spanned_cols": [
+            "F",
+            "G"
+          ]
+        }
+      ],
+      "hidden_rows_skipped": [
+        {
+          "sheet": "Cohort_Data",
+          "row": 6,
+          "sample": "PT-004"
+        }
+      ],
+      "hidden_rows_included": [],
+      "hidden_columns": [
+        {
+          "sheet": "Cohort_Data",
+          "cols": [
+            "H"
+          ]
+        }
+      ],
+      "hidden_sheets": [
+        "Old_Draft_DoNotUse"
+      ],
+      "gene_date_flags": [
+        {
+          "sheet": "Cohort_Data",
+          "cell": "B4",
+          "code": "GENE_DATE_COERCION",
+          "details": {
+            "header": "patient_info__gene_symbol",
+            "date_iso": "2026-03-01",
+            "likely_old_symbols": [
+              "MARCH1",
+              "MAR1"
+            ],
+            "hgnc_safe_symbols": [
+              "MARCHF1",
+              "MARCHF1"
+            ]
+          }
+        },
+        {
+          "sheet": "Cohort_Data",
+          "cell": "B5",
+          "code": "GENE_DATE_COERCION",
+          "details": {
+            "header": "patient_info__gene_symbol",
+            "date_iso": "2026-09-02",
+            "likely_old_symbols": [
+              "SEPT2"
+            ],
+            "hgnc_safe_symbols": [
+              "SEPTIN2"
+            ]
+          }
+        },
+        {
+          "sheet": "Cohort_Data",
+          "cell": "B7",
+          "code": "GENE_DATE_COERCION",
+          "details": {
+            "header": "patient_info__gene_symbol",
+            "date_iso": "2026-12-01",
+            "likely_old_symbols": [
+              "DEC1"
+            ],
+            "hgnc_safe_symbols": [
+              "DELEC1"
+            ]
+          }
+        }
+      ],
+      "formula_mismatches": [
+        {
+          "sheet": "Cohort_Data",
+          "cell": "D8",
+          "details": {
+            "formula": "SUM(D4:D7)",
+            "cached_value": 46.4,
+            "recomputed_value": 151.4,
+            "drift": -105.0
+          }
+        }
+      ],
+      "color_labels_extracted": {
+        "yellow:#FFF59D": 2,
+        "red:#FFCDD2": 2
+      },
+      "locale_conversions": [],
+      "mojibake_repairs": [],
+      "sentinel_hits": [],
+      "scientific_notation_hits": [
+        {
+          "sheet": "Cohort_Data",
+          "cell": "G5",
+          "raw": "1.23457E+15"
+        }
+      ],
+      "leading_zero_hits": [
+        {
+          "sheet": "Cohort_Data",
+          "cell": "G4",
+          "raw": 419
+        }
+      ]
+    },
+    {
+      "schema_version": "1.0",
+      "tool": "sheet-happens",
+      "version": "0.1.0",
+      "timestamp_utc": "2026-12-22T06:09:09Z",
+      "input_file": "C:\\Users\\himan\\PycharmProjects\\Here I make my Skills\\sheet-happens\\gh\\examples\\cursed-biomarker-workbook\\lab_export_eu.csv",
+      "input_sha256": "067fdaf3f265733ea5f86bb743defa588b140226aa98d7c61d78ef2048e3e988",
+      "input_size_bytes": 267,
+      "options": {
+        "sheet": null,
+        "include_hidden": false,
+        "extract_color_labels": true,
+        "locale": "auto",
+        "dry_run": false
+      },
+      "outputs": [
+        {
+          "format": "csv",
+          "path": "C:\\Users\\himan\\PycharmProjects\\Here I make my Skills\\sheet-happens\\gh\\examples\\cursed-biomarker-workbook\\clean\\lab_export_eu_clean.csv",
+          "sha256": "f4d747223d729bb2827c59aba1c6b07bfc117d7a19c84f24d6f84e6fc7f7c7ac",
+          "rows": 5,
+          "columns": 5
+        },
+        {
+          "format": "jsonl",
+          "path": "C:\\Users\\himan\\PycharmProjects\\Here I make my Skills\\sheet-happens\\gh\\examples\\cursed-biomarker-workbook\\clean\\lab_export_eu_clean.jsonl",
+          "sha256": "0c8130f8ae6d6034eb4b89f9c1edc2e378d1fe1cce88148d7fcdc31a46f6f2da",
+          "rows": 5,
+          "columns": 5
+        }
+      ],
+      "summary_counts": {
+        "corruption": 8,
+        "warning": 3,
+        "info": 1,
+        "total": 12
+      },
+      "header_merges": [],
+      "hidden_rows_skipped": [],
+      "hidden_rows_included": [],
+      "hidden_columns": [],
+      "hidden_sheets": [],
+      "gene_date_flags": [],
+      "formula_mismatches": [],
+      "color_labels_extracted": {},
+      "locale_conversions": [
+        {
+          "row": 2,
+          "col": 4,
+          "before": "1.234,56",
+          "after": "1234.56"
+        },
+        {
+          "row": 3,
+          "col": 4,
+          "before": "2.045,80",
+          "after": "2045.80"
+        },
+        {
+          "row": 4,
+          "col": 4,
+          "before": "3.120,40",
+          "after": "3120.40"
+        },
+        {
+          "row": 6,
+          "col": 4,
+          "before": "845,25",
+          "after": "845.25"
+        }
+      ],
+      "mojibake_repairs": [
+        {
+          "row": 2,
+          "col": 2,
+          "before": "RenÃ©",
+          "after": "René"
+        },
+        {
+          "row": 2,
+          "col": 5,
+          "before": "CafÃ© batch ok",
+          "after": "Café batch ok"
+        },
+        {
+          "row": 3,
+          "col": 2,
+          "before": "HÃ©lÃ¨ne",
+          "after": "Hélène"
+        },
+        {
+          "row": 4,
+          "col": 2,
+          "before": "ChloÃ©",
+          "after": "Chloé"
+        },
+        {
+          "row": 5,
+          "col": 2,
+          "before": "AndrÃ©",
+          "after": "André"
+        },
+        {
+          "row": 5,
+          "col": 5,
+          "before": "InflammÃ© repeat",
+          "after": "Inflammé repeat"
+        },
+        {
+          "row": 6,
+          "col": 2,
+          "before": "NoÃ©mie",
+          "after": "Noémie"
+        }
+      ],
+      "sentinel_hits": [
+        {
+          "row": 3,
+          "col": 5,
+          "raw": "-999",
+          "replaced_with": ""
+        },
+        {
+          "row": 4,
+          "col": 5,
+          "raw": "N/A",
+          "replaced_with": ""
+        },
+        {
+          "row": 5,
+          "col": 4,
+          "raw": "#DIV/0!",
+          "replaced_with": ""
+        }
+      ],
+      "scientific_notation_hits": [],
+      "leading_zero_hits": []
+    }
+  ]
+}

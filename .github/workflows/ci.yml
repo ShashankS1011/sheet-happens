@@ -1,0 +1,39 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python-version: ["3.10", "3.11", "3.12"]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Run unit tests
+        run: python -m unittest discover -s tests -v
+
+      - name: Smoke test CLI on fixture
+        run: python sheet-happens/scripts/sheetfix.py examples/cursed-biomarker-workbook --format json --dry-run
+
+      - name: Verify corruption gate exits 1 on raw fixture
+        shell: bash
+        run: |
+          if python sheet-happens/scripts/sheetfix.py examples/cursed-biomarker-workbook --fail-on corruption --dry-run; then
+            echo "Expected non-zero exit code on cursed fixture"
+            exit 1
+          fi
+
+      - name: Verify manifests are valid JSON
+        run: |
+          python -c "import json, pathlib; [json.loads(pathlib.Path(p).read_text(encoding='utf-8')) for p in ['plugin.json', '.claude-plugin/plugin.json', '.claude-plugin/marketplace.json', '.agents/plugins/marketplace.json', 'sheet-happens/assets/hgnc_date_vulnerable_genes.json', 'sheet-happens/assets/sheetfix.config.example.json']]"

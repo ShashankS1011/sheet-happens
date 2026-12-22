@@ -1,0 +1,5 @@
+{"sample_id": "EU-101", "analyst": "René", "gene_marker": "TP53", "concentration_pg_ml": "1234.56", "plate_note": "Café batch ok"}
+{"sample_id": "EU-102", "analyst": "Hélène", "gene_marker": "EGFR", "concentration_pg_ml": "2045.80", "plate_note": ""}
+{"sample_id": "EU-103", "analyst": "Chloé", "gene_marker": "BRCA1", "concentration_pg_ml": "3120.40", "plate_note": ""}
+{"sample_id": "EU-104", "analyst": "André", "gene_marker": "KRAS", "concentration_pg_ml": "", "plate_note": "Inflammé repeat"}
+{"sample_id": "EU-105", "analyst": "Noémie", "gene_marker": "BRAF", "concentration_pg_ml": "845.25", "plate_note": "verified"}

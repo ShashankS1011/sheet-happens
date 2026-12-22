@@ -1,0 +1,18 @@
+{
+  "name": "sheet-happens",
+  "displayName": "Sheet Happens",
+  "version": "0.1.0",
+  "description": "Pure-stdlib OpenXML and CSV forensic auditor that catches Excel gene-date coercions, stale cached formulas, hidden rows/sheets, color-only status fills, merged multi-row headers, ID truncation, mojibake, and European decimals before analysis.",
+  "author": {
+    "name": "Himanshu Tripathi"
+  },
+  "homepage": "https://github.com/himanshu5trpth/sheet-happens",
+  "repository": "https://github.com/himanshu5trpth/sheet-happens",
+  "license": "MIT",
+  "logo": "assets/logo.png",
+  "suggestedPrompts": [
+    "Audit this .xlsx workbook for gene-date coercions, stale formulas, hidden rows, and color-only labels using sheetfix.",
+    "Inspect this European CSV export for mojibake, decimal locale mismatches, ragged rows, and mixed sentinel tokens.",
+    "Export clean UTF-8 CSV/JSONL files, a dark-mode HTML Crime Scene Dossier, and a SHA-256 repair receipt for my dataset."
+  ]
+}

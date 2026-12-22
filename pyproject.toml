@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sheet-happens"
+version = "0.1.0"
+description = "Pure-stdlib OpenXML and CSV forensic auditor that catches silent Excel corruption before analysis."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+authors = [{ name = "Himanshu Tripathi" }]
+keywords = ["excel", "csv", "data-cleaning", "bioinformatics", "reproducibility", "openxml", "spreadsheets"]
+dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/himanshu5trpth/sheet-happens"
+Repository = "https://github.com/himanshu5trpth/sheet-happens"
+
+[project.scripts]
+sheetfix = "sheetfix:main"
+
+[tool.setuptools]
+package-dir = { "" = "sheet-happens/scripts" }
+py-modules = ["sheetfix"]
+packages = ["engine"]

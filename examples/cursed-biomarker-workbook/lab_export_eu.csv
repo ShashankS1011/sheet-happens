@@ -1,0 +1,6 @@
+sample_id;analyst;gene_marker;concentration_pg_ml;plate_note
+EU-101;RenÃ©;TP53;1.234,56;CafÃ© batch ok
+EU-102;HÃ©lÃ¨ne;EGFR;2.045,80;-999
+EU-103;ChloÃ©;BRCA1;3.120,40;N/A
+EU-104;AndrÃ©;KRAS;#DIV/0!;InflammÃ© repeat
+EU-105;NoÃ©mie;BRAF;845,25;verified

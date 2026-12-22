@@ -1,0 +1,6 @@
+sample_id,analyst,gene_marker,concentration_pg_ml,plate_note
+EU-101,René,TP53,1234.56,Café batch ok
+EU-102,Hélène,EGFR,2045.80,
+EU-103,Chloé,BRCA1,3120.40,
+EU-104,André,KRAS,,Inflammé repeat
+EU-105,Noémie,BRAF,845.25,verified

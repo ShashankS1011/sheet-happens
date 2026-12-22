@@ -1,0 +1,94 @@
+$ sheetfix examples/cursed-biomarker-workbook \
+    --export-clean examples/cursed-biomarker-workbook/clean \
+    --receipt examples/cursed-biomarker-workbook/clean/sheetfix-receipt.json \
+    --html examples/cursed-biomarker-workbook/clean/crime-scene-dossier.html \
+    --extract-color-labels --config sheet-happens/assets/sheetfix.config.example.json \
+    --verbose --fail-on corruption
+
+Sheet Happens v0.1.0 | Spreadsheet Forensic Coroner
+====================================================================
+
+File: biomarker_study_raw.xlsx (XLSX, sha256=f3a7e03fda41...) | CORRUPTION: 6  WARNING: 9  INFO: 0
+  Sheet 'Cohort_Data' [visible]: 8x8, hidden_rows=1, hidden_cols=1, merges=3
+    Flattened headers: patient_info__patient_id, patient_info__gene_symbol, biomarker_readings__baseline_val, biomarker_readings__week4_val, biomarker_readings__delta_sum, follow_up_status__review_note, ...
+  Sheet 'Old_Draft_DoNotUse' [hidden]: 2x2, hidden_rows=0, hidden_cols=0, merges=0
+    Flattened headers: patient_id, draft_note
+  [WARNING   ] HIDDEN_ROWS              Cohort_Data!Rows [6]: 1 hidden row(s) detected (6). Excluded by default on export.
+               Fix: Verify excluded rows are intentional; pass --include-hidden to retain them with a _row_hidden marker.
+  [WARNING   ] HIDDEN_COLUMNS           Cohort_Data!Cols H: 1 hidden column(s) detected (H).
+               Fix: Inspect hidden columns before merging or publishing this dataset.
+  [CORRUPTION] EXCEL_ERROR_CELL         Cohort_Data!E5: Formula error token '#REF!' baked into cell E5.
+               Fix: Fix upstream formula reference or replace explicitly with missing-value marker.
+  [WARNING   ] HIDDEN_SHEET             Old_Draft_DoNotUse!-: Sheet 'Old_Draft_DoNotUse' has state='hidden'. It hides stale drafts or excluded records from casual reviewers.
+               Fix: Confirm whether this sheet should be deleted or explicitly audited with --sheet.
+  [CORRUPTION] GENE_DATE_COERCION       Cohort_Data!B4: Excel turned a gene symbol into a Tuesday (well, 2026-03-01) in column 'patient_info__gene_symbol'. Likely original HGNC symbol: MARCH1, MAR1 -> modern safe alias: MARCHF1, MARCHF1.
+               Fix: Verify original source and migrate MARCH1, MAR1 to MARCHF1, MARCHF1 (text-formatted).
+  [CORRUPTION] GENE_DATE_COERCION       Cohort_Data!B5: Excel turned a gene symbol into a Tuesday (well, 2026-09-02) in column 'patient_info__gene_symbol'. Likely original HGNC symbol: SEPT2 -> modern safe alias: SEPTIN2.
+               Fix: Verify original source and migrate SEPT2 to SEPTIN2 (text-formatted).
+  [CORRUPTION] SCI_NOTATION_ID_LOSS     Cohort_Data!G5: Scientific-notation string '1.23457E+15' in column 'follow_up_status__accession_code'. Trailing digits may already be rounded away by IEEE-754 float limits.
+               Fix: Re-import original ID column as Text before Excel touches it.
+  [CORRUPTION] GENE_DATE_COERCION       Cohort_Data!B7: Excel turned a gene symbol into a Tuesday (well, 2026-12-01) in column 'patient_info__gene_symbol'. Likely original HGNC symbol: DEC1 -> modern safe alias: DELEC1.
+               Fix: Verify original source and migrate DEC1 to DELEC1 (text-formatted).
+  [WARNING   ] LEADING_ZERO_STRIPPED    Cohort_Data!G4: Numeric ID 419 in column 'follow_up_status__accession_code' likely lost leading zero(s) (length 3; expected text code such as '0419').
+               Fix: Format 'follow_up_status__accession_code' as Text and zero-pad to verified code width.
+  [WARNING   ] COLOR_ONLY_ENCODING      Cohort_Data!F4: Data cell F4 carries a yellow fill (#FFF59D). Color vanishes in CSV exports and pandas.read_excel().
+               Fix: Re-run with --extract-color-labels to persist fill colors into _cell_highlight_color.
+  [WARNING   ] COLOR_ONLY_ENCODING      Cohort_Data!D5: Data cell D5 carries a yellow fill (#FFF59D). Color vanishes in CSV exports and pandas.read_excel().
+               Fix: Re-run with --extract-color-labels to persist fill colors into _cell_highlight_color.
+  [WARNING   ] COLOR_ONLY_ENCODING      Cohort_Data!E5: Data cell E5 carries a red fill (#FFCDD2). Color vanishes in CSV exports and pandas.read_excel().
+               Fix: Re-run with --extract-color-labels to persist fill colors into _cell_highlight_color.
+  [WARNING   ] COLOR_ONLY_ENCODING      Cohort_Data!F5: Data cell F5 carries a red fill (#FFCDD2). Color vanishes in CSV exports and pandas.read_excel().
+               Fix: Re-run with --extract-color-labels to persist fill colors into _cell_highlight_color.
+  [WARNING   ] COLOR_ONLY_ENCODING      Cohort_Data!F6: Data cell F6 carries a red fill (#FFCDD2). Color vanishes in CSV exports and pandas.read_excel().
+               Fix: Re-run with --extract-color-labels to persist fill colors into _cell_highlight_color.
+  [CORRUPTION] STALE_FORMULA_CACHE      Cohort_Data!D8: Formula '=SUM(D4:D7)' recomputes to 151.4, but cached XML <v> stores 46.4 (drift -105). Headless readers see the stale lie.
+               Fix: Recalculate workbook in Excel/LibreOffice or use recomputed value on export.
+
+File: lab_export_eu.csv (CSV, sha256=067fdaf3f265...) | CORRUPTION: 8  WARNING: 3  INFO: 1
+  Encoding: utf-8 | Delimiter: ';' | Locale: eu
+  Sheet 'lab_export_eu' [visible]: 6x5, hidden_rows=0, hidden_cols=0, merges=0
+    Flattened headers: sample_id, analyst, gene_marker, concentration_pg_ml, plate_note
+  [INFO      ] NON_COMMA_DELIMITER      lab_export_eu!-: Detected delimiter ';' instead of comma.
+  [WARNING   ] EU_DECIMAL_LOCALE        lab_export_eu!-: Detected European decimal formatting (4 comma-decimal values like 1.234,56). Naive parsers will read these as strings or misplace factors of 1000.
+               Fix: Normalize European numbers to dot-decimal floats on export (--locale eu).
+  [CORRUPTION] MOJIBAKE_ENCODING        lab_export_eu!R2C2: Encoding corruption (mojibake) found: 'RenÃ©'. Repaired candidate: 'René'.
+               Fix: Replace with 'René'
+  [CORRUPTION] MOJIBAKE_ENCODING        lab_export_eu!R2C5: Encoding corruption (mojibake) found: 'CafÃ© batch ok'. Repaired candidate: 'Café batch ok'.
+               Fix: Replace with 'Café batch ok'
+  [CORRUPTION] MOJIBAKE_ENCODING        lab_export_eu!R3C2: Encoding corruption (mojibake) found: 'HÃ©lÃ¨ne'. Repaired candidate: 'Hélène'.
+               Fix: Replace with 'Hélène'
+  [WARNING   ] SENTINEL_MISSING_TOKEN   lab_export_eu!R3C5: Mixed missing-value sentinel '-999' at R3C5. Numeric sentinels like -999 poison means and regressions.
+               Fix: Standardize missing tokens to empty string on export.
+  [CORRUPTION] MOJIBAKE_ENCODING        lab_export_eu!R4C2: Encoding corruption (mojibake) found: 'ChloÃ©'. Repaired candidate: 'Chloé'.
+               Fix: Replace with 'Chloé'
+  [WARNING   ] SENTINEL_MISSING_TOKEN   lab_export_eu!R4C5: Mixed missing-value sentinel 'N/A' at R4C5. Numeric sentinels like -999 poison means and regressions.
+               Fix: Standardize missing tokens to empty string on export.
+  [CORRUPTION] MOJIBAKE_ENCODING        lab_export_eu!R5C2: Encoding corruption (mojibake) found: 'AndrÃ©'. Repaired candidate: 'André'.
+               Fix: Replace with 'André'
+  [CORRUPTION] EXCEL_ERROR_CELL         lab_export_eu!R5C4: Excel error literal '#DIV/0!' exported into CSV at R5C4.
+               Fix: Fix upstream spreadsheet formula or convert explicitly to empty/NA.
+  [CORRUPTION] MOJIBAKE_ENCODING        lab_export_eu!R5C5: Encoding corruption (mojibake) found: 'InflammÃ© repeat'. Repaired candidate: 'Inflammé repeat'.
+               Fix: Replace with 'Inflammé repeat'
+  [CORRUPTION] MOJIBAKE_ENCODING        lab_export_eu!R6C2: Encoding corruption (mojibake) found: 'NoÃ©mie'. Repaired candidate: 'Noémie'.
+               Fix: Replace with 'Noémie'
+
+--------------------------------------------------------------------
+Verdict: 2 file(s) audited | 14 corruption | 12 warning(s).
+Excel leaves fingerprints. Hand over the CSV receipt before plotting.
+
+[exit code: 1]
+
+$ sheetfix examples/cursed-biomarker-workbook/clean/lab_export_eu_clean.csv --fail-on corruption
+
+Sheet Happens v0.1.0 | Spreadsheet Forensic Coroner
+====================================================================
+
+File: lab_export_eu_clean.csv (CSV, sha256=f4d747223d72...) | CORRUPTION: 0  WARNING: 0  INFO: 0
+  Encoding: utf-8 | Delimiter: ',' | Locale: us
+  Sheet 'lab_export_eu_clean' [visible]: 6x5, hidden_rows=0, hidden_cols=0, merges=0
+  [OK] Zero crimes detected. Your spreadsheet survived Excel.
+
+--------------------------------------------------------------------
+Verdict: 1 file(s) audited | 0 corruption | 0 warning(s).
+
+[exit code: 0]
