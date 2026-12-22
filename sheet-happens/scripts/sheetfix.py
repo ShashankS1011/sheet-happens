@@ -33,11 +33,13 @@ from engine.gene_and_id_coroner import (
 )
 from engine.html_dossier import render_html_dossier
 from engine.models import (
+    CellFinding,
     RepairReceipt,
     Severity,
     SheetSummary,
     WorkbookAuditReport,
 )
+from engine.ods_inspector import inspect_ods_file
 from engine.xlsx_openxml_inspector import col_index_to_letters, inspect_xlsx_workbook
 
 
@@ -56,7 +58,7 @@ def _expand_inputs(paths: list[str]) -> list[Path]:
         p = Path(item)
         if p.is_dir():
             for child in sorted(p.iterdir()):
-                if child.is_file() and child.suffix.lower() in (".xlsx", ".xlsm", ".csv", ".tsv"):
+                if child.is_file() and child.suffix.lower() in (".xlsx", ".xlsm", ".csv", ".tsv", ".ods"):
                     found.append(child)
         elif p.is_file():
             found.append(p)
@@ -197,7 +199,7 @@ def audit_file(
             preview_after=preview_after,
             metadata={"sheet_count": len(sheets)},
         )
-    else:
+    elif ext in (".csv", ".tsv"):
         rows, meta, findings = inspect_csv_file(
             path, locale_mode=args.locale, extra_sentinels=extra_sentinels
         )
@@ -245,6 +247,53 @@ def audit_file(
             preview_before={path.stem: rows[:12]},
             preview_after={path.stem: {"headers": out_headers, "rows": clean_rows[:12]}},
             metadata=meta,
+        )
+    elif ext == ".ods":
+        sheets = inspect_ods_file(path)
+        summaries: list[SheetSummary] = []
+        preview_before: dict[str, list[list[str]]] = {}
+        preview_after: dict[str, dict[str, Any]] = {}
+        findings: list[CellFinding] = []
+
+        for sh in sheets:
+            header_rows, flat_headers, merge_records = detect_and_flatten_headers(sh, override_header_rows=override_hdr)
+            header_depth = max(header_rows) if header_rows else 0
+            g_findings = scan_xlsx_genes_and_ids(str(path), sh, flat_headers, header_depth, hgnc_map)
+            fc_findings, color_counts = audit_formulas_and_colors(str(path), sh, header_depth)
+            sh_findings = g_findings + fc_findings
+            findings.extend(sh_findings)
+
+            c_c = sum(1 for f in sh_findings if f.severity == Severity.CORRUPTION)
+            w_c = sum(1 for f in sh_findings if f.severity == Severity.WARNING)
+            i_c = sum(1 for f in sh_findings if f.severity == Severity.INFO)
+
+            summaries.append(
+                SheetSummary(
+                    name=sh.name,
+                    state=sh.state,
+                    rows=sh.max_row,
+                    cols=sh.max_col,
+                    hidden_rows=len(sh.hidden_rows),
+                    hidden_cols=len(sh.hidden_cols),
+                    merged_ranges=len(sh.merges),
+                    corruption_count=c_c,
+                    warning_count=w_c,
+                    info_count=i_c,
+                    header_rows=header_rows,
+                    flattened_headers=flat_headers,
+                    color_counts=color_counts,
+                )
+            )
+
+        report = WorkbookAuditReport(
+            file=str(path),
+            file_type="ods",
+            sha256=digest,
+            size_bytes=size,
+            sheets=summaries,
+            findings=findings,
+            preview_before=preview_before,
+            preview_after=preview_after,
         )
 
     for f in report.findings:

@@ -8,6 +8,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -257,6 +258,40 @@ class TestSheetHappensEngine(unittest.TestCase):
             diff = json.loads(res_diff.stdout)
             self.assertFalse(diff["unchanged"])
             self.assertEqual(diff["newly_introduced_coercions"], 1)
+
+    def test_ods_reader_with_minimal_fixture(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            ods_path = Path(td) / "sample.ods"
+            content_xml = (
+                '<?xml version="1.0" encoding="UTF-8"?>\n'
+                '<office:document-content xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" '
+                'xmlns:table="urn:oasis:names:tc:opendocument:xmlns:table:1.0" '
+                'xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0">\n'
+                '  <office:body>\n'
+                '    <office:spreadsheet>\n'
+                '      <table:table table:name="GeneData">\n'
+                '        <table:table-row>\n'
+                '          <table:table-cell office:value-type="string"><text:p>gene</text:p></table:table-cell>\n'
+                '          <table:table-cell office:value-type="string"><text:p>val</text:p></table:table-cell>\n'
+                '        </table:table-row>\n'
+                '        <table:table-row>\n'
+                '          <table:table-cell office:value-type="string"><text:p>1-Mar</text:p></table:table-cell>\n'
+                '          <table:table-cell office:value-type="float"><text:p>10</text:p></table:table-cell>\n'
+                '        </table:table-row>\n'
+                '      </table:table>\n'
+                '    </office:spreadsheet>\n'
+                '  </office:body>\n'
+                '</office:document-content>'
+            )
+            with zipfile.ZipFile(ods_path, "w") as zf:
+                zf.writestr("content.xml", content_xml)
+
+            res = _run_cli(str(ods_path), "--format", "json")
+            self.assertEqual(res.returncode, 0, res.stderr)
+            rep = json.loads(res.stdout)["reports"][0]
+            self.assertEqual(rep["sheets"][0]["name"], "GeneData")
+            codes = {f["code"] for f in rep["findings"]}
+            self.assertIn("GENE_DATE_COERCION", codes)
 
 
 if __name__ == "__main__":
