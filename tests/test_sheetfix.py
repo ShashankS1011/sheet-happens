@@ -293,6 +293,59 @@ class TestSheetHappensEngine(unittest.TestCase):
             codes = {f["code"] for f in rep["findings"]}
             self.assertIn("GENE_DATE_COERCION", codes)
 
+    def test_conditional_formatting_fill_detection(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            xlsx_path = Path(td) / "cond_fmt.xlsx"
+            workbook_xml = (
+                '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
+                '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" '
+                'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">\n'
+                '  <sheets><sheet name="Data" sheetId="1" r:id="rId1"/></sheets>\n'
+                '</workbook>'
+            )
+            styles_xml = (
+                '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
+                '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">\n'
+                '  <dxfs count="1">\n'
+                '    <dxf>\n'
+                '      <fill><patternFill patternType="solid"><fgColor rgb="FFFF0000"/></patternFill></fill>\n'
+                '    </dxf>\n'
+                '  </dxfs>\n'
+                '</styleSheet>'
+            )
+            sheet_xml = (
+                '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
+                '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">\n'
+                '  <sheetData>\n'
+                '    <row r="1"><c r="A1" t="s"><v>0</v></c></row>\n'
+                '    <row r="2"><c r="A2"><v>100</v></c></row>\n'
+                '  </sheetData>\n'
+                '  <conditionalFormatting sqref="A2">\n'
+                '    <cfRule type="cellIs" dxfId="0" priority="1"><formula>50</formula></cfRule>\n'
+                '  </conditionalFormatting>\n'
+                '</worksheet>'
+            )
+            rels_xml = (
+                '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
+                '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">\n'
+                '  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>\n'
+                '</Relationships>'
+            )
+
+            with zipfile.ZipFile(xlsx_path, "w") as zf:
+                zf.writestr("xl/workbook.xml", workbook_xml)
+                zf.writestr("xl/styles.xml", styles_xml)
+                zf.writestr("xl/worksheets/sheet1.xml", sheet_xml)
+                zf.writestr("xl/_rels/workbook.xml.rels", rels_xml)
+                zf.writestr("xl/sharedStrings.xml", '<sst xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><si><t>Header</t></si></sst>')
+
+            res = _run_cli(str(xlsx_path), "--format", "json")
+            self.assertEqual(res.returncode, 0, res.stderr)
+            rep = json.loads(res.stdout)["reports"][0]
+            cond_findings = [f for f in rep["findings"] if f["code"] == "COLOR_ONLY_ENCODING" and f.get("details", {}).get("source") == "conditional"]
+            self.assertEqual(len(cond_findings), 1)
+            self.assertEqual(cond_findings[0]["cell"], "A2")
+
 
 if __name__ == "__main__":
     unittest.main()
