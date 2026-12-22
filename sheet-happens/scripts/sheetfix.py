@@ -433,6 +433,185 @@ def format_sarif(reports: list[WorkbookAuditReport]) -> str:
     return json.dumps(sarif, indent=2, ensure_ascii=False) + "\n"
 
 
+def _diff_display_value(cell: Any) -> Any:
+    if cell is None:
+        return None
+    value = getattr(cell, "value", cell)
+    formula = getattr(cell, "formula", None)
+    date_iso = getattr(cell, "date_iso", None)
+    if formula:
+        cached = getattr(cell, "cached_value", None)
+        return f"={formula}" + (f" [cached {cached}]" if cached is not None else "")
+    if date_iso:
+        return date_iso
+    return value
+
+
+def _table_from_rows(rows: list[list[Any]]) -> dict[str, Any]:
+    if not rows:
+        return {"headers": [], "records": []}
+    width = max(len(row) for row in rows)
+    headers = [
+        str(rows[0][idx]).strip() if idx < len(rows[0]) and rows[0][idx] is not None and str(rows[0][idx]).strip()
+        else col_index_to_letters(idx + 1)
+        for idx in range(width)
+    ]
+    records: list[dict[str, Any]] = []
+    for row_number, row in enumerate(rows[1:], start=2):
+        values = {
+            headers[idx]: row[idx] if idx < len(row) else None
+            for idx in range(width)
+        }
+        if any(value is not None and value != "" for value in values.values()):
+            records.append({"row": row_number, "values": values})
+    return {"headers": headers, "records": records}
+
+
+def _load_diff_tables(path: Path, args: argparse.Namespace) -> dict[str, dict[str, Any]]:
+    ext = path.suffix.lower()
+    if ext in (".csv", ".tsv"):
+        rows, _meta, _findings = inspect_csv_file(path, locale_mode=getattr(args, "locale", "auto"))
+        return {path.stem: _table_from_rows(rows)}
+    if ext in (".xlsx", ".xlsm"):
+        sheets, _date1904, _findings = inspect_xlsx_workbook(
+            path, sheet_filter=getattr(args, "sheet", None)
+        )
+    elif ext == ".ods":
+        sheets = inspect_ods_file(path)
+    else:
+        raise ValueError(f"Diff is not supported for {ext or 'files without an extension'}")
+
+    tables: dict[str, dict[str, Any]] = {}
+    for sheet in sheets:
+        rows: list[list[Any]] = []
+        for row_idx in sorted(sheet.rows):
+            while len(rows) < row_idx:
+                rows.append([])
+            row_cells = sheet.rows[row_idx]
+            width = max(row_cells, default=0)
+            rows[row_idx - 1] = [
+                _diff_display_value(row_cells.get(col_idx))
+                for col_idx in range(1, width + 1)
+            ]
+        tables[sheet.name] = _table_from_rows(rows)
+    return tables
+
+
+def _find_key_header(headers: list[str], key_col: str) -> str | None:
+    wanted = key_col.strip().casefold()
+    return next((header for header in headers if header.strip().casefold() == wanted), None)
+
+
+def _record_identity(
+    record: dict[str, Any],
+    key_header: str | None,
+    seen: dict[str, int],
+) -> tuple[str, Any]:
+    if key_header is None:
+        return f"row:{record['row']}", record["row"]
+    key_value = record["values"].get(key_header)
+    base = json.dumps(key_value, ensure_ascii=False, sort_keys=True, default=str)
+    seen[base] = seen.get(base, 0) + 1
+    identity = base if seen[base] == 1 else f"{base}#{seen[base]}"
+    return identity, key_value
+
+
+def _content_diff(
+    old_tables: dict[str, dict[str, Any]],
+    new_tables: dict[str, dict[str, Any]],
+    key_col: str | None,
+) -> dict[str, Any]:
+    max_entries = 1000
+    added_rows: list[dict[str, Any]] = []
+    removed_rows: list[dict[str, Any]] = []
+    changed_rows: list[dict[str, Any]] = []
+    added_count = 0
+    removed_count = 0
+    changed_count = 0
+    changed_cells = 0
+
+    if len(old_tables) == 1 and len(new_tables) == 1:
+        sheet_pairs = [(next(iter(old_tables)), next(iter(new_tables)))]
+    else:
+        sheet_pairs = [
+            (sheet_name, sheet_name)
+            for sheet_name in sorted(set(old_tables) | set(new_tables))
+        ]
+    for old_sheet_name, new_sheet_name in sheet_pairs:
+        sheet_name = new_sheet_name
+        old_table = old_tables.get(old_sheet_name, {"headers": [], "records": []})
+        new_table = new_tables.get(new_sheet_name, {"headers": [], "records": []})
+        old_key = _find_key_header(old_table["headers"], key_col) if key_col else None
+        new_key = _find_key_header(new_table["headers"], key_col) if key_col else None
+        if key_col and old_sheet_name in old_tables and new_sheet_name in new_tables and (old_key is None or new_key is None):
+            available = ", ".join(old_table["headers"] + [h for h in new_table["headers"] if h not in old_table["headers"]])
+            raise ValueError(f"Key column {key_col!r} was not found in sheet {sheet_name!r}. Available headers: {available}")
+
+        old_seen: dict[str, int] = {}
+        new_seen: dict[str, int] = {}
+        old_records = {
+            identity: (key_value, record)
+            for record in old_table["records"]
+            for identity, key_value in [_record_identity(record, old_key, old_seen)]
+        }
+        new_records = {
+            identity: (key_value, record)
+            for record in new_table["records"]
+            for identity, key_value in [_record_identity(record, new_key, new_seen)]
+        }
+        headers = list(old_table["headers"])
+        headers.extend(header for header in new_table["headers"] if header not in headers)
+
+        for identity in sorted(set(new_records) - set(old_records)):
+            added_count += 1
+            if len(added_rows) < max_entries:
+                key_value, record = new_records[identity]
+                added_rows.append(
+                    {"sheet": sheet_name, "key": key_value, "row": record["row"], "values": record["values"]}
+                )
+        for identity in sorted(set(old_records) - set(new_records)):
+            removed_count += 1
+            if len(removed_rows) < max_entries:
+                key_value, record = old_records[identity]
+                removed_rows.append(
+                    {"sheet": sheet_name, "key": key_value, "row": record["row"], "values": record["values"]}
+                )
+        for identity in sorted(set(old_records) & set(new_records)):
+            key_value, old_record = old_records[identity]
+            _new_key_value, new_record = new_records[identity]
+            changes = []
+            for header in headers:
+                old_value = old_record["values"].get(header)
+                new_value = new_record["values"].get(header)
+                if old_value != new_value:
+                    changes.append({"column": header, "old": old_value, "new": new_value})
+            if changes:
+                changed_count += 1
+                changed_cells += len(changes)
+                if len(changed_rows) < max_entries:
+                    changed_rows.append(
+                        {
+                            "sheet": sheet_name,
+                            "key": key_value,
+                            "old_row": old_record["row"],
+                            "new_row": new_record["row"],
+                            "changes": changes,
+                        }
+                    )
+
+    return {
+        "key_col": key_col,
+        "added_rows_count": added_count,
+        "removed_rows_count": removed_count,
+        "changed_rows_count": changed_count,
+        "changed_cells_count": changed_cells,
+        "added_rows": added_rows,
+        "removed_rows": removed_rows,
+        "changed_rows": changed_rows,
+        "truncated": added_count > len(added_rows) or removed_count > len(removed_rows) or changed_count > len(changed_rows),
+    }
+
+
 def diff_workbooks(
     old_path: Path,
     new_path: Path,
@@ -442,26 +621,40 @@ def diff_workbooks(
 ) -> dict[str, Any]:
     old_rep, _ = audit_file(old_path, args, cfg, hgnc_map)
     new_rep, _ = audit_file(new_path, args, cfg, hgnc_map)
+    content = _content_diff(
+        _load_diff_tables(old_path, args),
+        _load_diff_tables(new_path, args),
+        getattr(args, "key_col", None),
+    )
 
-    old_findings = {f"{f.sheet}!{f.cell}": f for f in old_rep.findings}
-    new_findings = {f"{f.sheet}!{f.cell}": f for f in new_rep.findings}
+    def finding_key(finding: CellFinding) -> tuple[str, str, str, str]:
+        return finding.sheet, finding.cell, finding.code, finding.message
 
+    old_findings = {finding_key(f): f for f in old_rep.findings}
+    new_findings = {finding_key(f): f for f in new_rep.findings}
     added_findings = [f.to_dict() for k, f in new_findings.items() if k not in old_findings]
     removed_findings = [f.to_dict() for k, f in old_findings.items() if k not in new_findings]
-
     new_coercions = [f for f in added_findings if f["code"] == "GENE_DATE_COERCION"]
     changed_formulas = [f for f in added_findings if f["code"] == "STALE_FORMULA_CACHE"]
-
-    is_unchanged = (
-        len(added_findings) == 0
-        and len(removed_findings) == 0
-        and old_rep.sha256 == new_rep.sha256
+    content_changed = bool(
+        content["added_rows_count"]
+        or content["removed_rows_count"]
+        or content["changed_rows_count"]
     )
+    is_unchanged = not content_changed and not added_findings and not removed_findings
 
     return {
         "old_file": str(old_path),
         "new_file": str(new_path),
         "unchanged": is_unchanged,
+        "content": content,
+        "added_rows_count": content["added_rows_count"],
+        "removed_rows_count": content["removed_rows_count"],
+        "changed_rows_count": content["changed_rows_count"],
+        "changed_cells_count": content["changed_cells_count"],
+        "added_rows": content["added_rows"],
+        "removed_rows": content["removed_rows"],
+        "changed_rows": content["changed_rows"],
         "added_findings_count": len(added_findings),
         "removed_findings_count": len(removed_findings),
         "newly_introduced_coercions": len(new_coercions),
@@ -471,6 +664,12 @@ def diff_workbooks(
     }
 
 
+def _diff_value_text(value: Any) -> str:
+    if value is None:
+        return "(blank)"
+    return str(value).replace("|", "\\|").replace("\n", " ")
+
+
 def format_diff_text(diff: dict[str, Any]) -> str:
     lines = [
         "Sheet Happens Workbook Diff Report",
@@ -478,10 +677,28 @@ def format_diff_text(diff: dict[str, Any]) -> str:
         f"Old File: {diff['old_file']}",
         f"New File: {diff['new_file']}",
         f"Status:   {'UNCHANGED' if diff['unchanged'] else 'CHANGED'}",
+        f"Added Rows: {diff['added_rows_count']} | Removed Rows: {diff['removed_rows_count']} | Changed Rows: {diff['changed_rows_count']} | Changed Cells: {diff['changed_cells_count']}",
         f"Added Findings: {diff['added_findings_count']} | Removed Findings: {diff['removed_findings_count']}",
         f"Newly Introduced Gene Coercions: {diff['newly_introduced_coercions']}",
         f"Changed Formula Caches:          {diff['changed_formula_caches']}",
     ]
+    if diff["changed_rows"]:
+        lines.append("\nChanged Contents:")
+        for row in diff["changed_rows"]:
+            label = row["key"] if diff["content"].get("key_col") else row["old_row"]
+            for change in row["changes"]:
+                lines.append(
+                    f"  ~ {row['sheet']} key={label!r} {change['column']}: "
+                    f"{_diff_value_text(change['old'])} -> {_diff_value_text(change['new'])}"
+                )
+    if diff["added_rows"]:
+        lines.append("\nAdded Rows:")
+        for row in diff["added_rows"]:
+            lines.append(f"  + {row['sheet']} key={row['key']!r} {row['values']}")
+    if diff["removed_rows"]:
+        lines.append("\nRemoved Rows:")
+        for row in diff["removed_rows"]:
+            lines.append(f"  - {row['sheet']} key={row['key']!r} {row['values']}")
     if diff["added_findings"]:
         lines.append("\nNewly Introduced Findings:")
         for f in diff["added_findings"]:
@@ -496,10 +713,34 @@ def format_diff_markdown(diff: dict[str, Any]) -> str:
         f"- Old File: `{diff['old_file']}`",
         f"- New File: `{diff['new_file']}`",
         f"- Status: **{'UNCHANGED' if diff['unchanged'] else 'CHANGED'}**",
+        f"- Added Rows: **{diff['added_rows_count']}**",
+        f"- Removed Rows: **{diff['removed_rows_count']}**",
+        f"- Changed Rows: **{diff['changed_rows_count']}**",
+        f"- Changed Cells: **{diff['changed_cells_count']}**",
         f"- Newly Introduced Gene Coercions: **{diff['newly_introduced_coercions']}**",
         f"- Changed Formula Caches: **{diff['changed_formula_caches']}**",
         "",
     ]
+    if diff["changed_rows"]:
+        lines.append("## Changed Contents")
+        lines.append("| Sheet | Key | Column | Old | New |")
+        lines.append("| --- | --- | --- | --- | --- |")
+        for row in diff["changed_rows"]:
+            label = row["key"] if diff["content"].get("key_col") else row["old_row"]
+            for change in row["changes"]:
+                lines.append(
+                    f"| {_diff_value_text(row['sheet'])} | {_diff_value_text(label)} | "
+                    f"{_diff_value_text(change['column'])} | {_diff_value_text(change['old'])} | "
+                    f"{_diff_value_text(change['new'])} |"
+                )
+        lines.append("")
+    if diff["added_rows"] or diff["removed_rows"]:
+        lines.append("## Added and Removed Rows")
+        for row in diff["added_rows"]:
+            lines.append(f"- Added `{row['sheet']}` key `{row['key']}`: `{row['values']}`")
+        for row in diff["removed_rows"]:
+            lines.append(f"- Removed `{row['sheet']}` key `{row['key']}`: `{row['values']}`")
+        lines.append("")
     if diff["added_findings"]:
         lines.append("## Newly Introduced Findings")
         lines.append("| Severity | Code | Location | Message |")
