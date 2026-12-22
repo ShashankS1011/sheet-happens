@@ -241,6 +241,23 @@ class TestSheetHappensEngine(unittest.TestCase):
             levels = {r["level"] for r in results}
             self.assertTrue(levels.issubset({"error", "warning", "note"}))
 
+    def test_cli_diff_mode(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            f1 = Path(td) / "v1.csv"
+            f2 = Path(td) / "v2.csv"
+            f1.write_text("gene,val\nTP53,10\n", encoding="utf-8")
+            f2.write_text("gene,val\n1-Mar,10\n", encoding="utf-8")
+
+            res_same = _run_cli("--diff", str(f1), str(f1))
+            self.assertEqual(res_same.returncode, 0)
+            self.assertIn("UNCHANGED", res_same.stdout)
+
+            res_diff = _run_cli("--diff", str(f1), str(f2), "--format", "json")
+            self.assertEqual(res_diff.returncode, 1)
+            diff = json.loads(res_diff.stdout)
+            self.assertFalse(diff["unchanged"])
+            self.assertEqual(diff["newly_introduced_coercions"], 1)
+
 
 if __name__ == "__main__":
     unittest.main()
